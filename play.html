@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F5EDDA">
-<title>Holiday Trivia Draft · Play</title>
+<title>2026 SG Christmas Party · Play</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
@@ -90,7 +90,7 @@ input:focus{border-color:var(--orange);background:#fff}
 </head>
 <body>
 <header>
-  <div class="brand"><small>Team Holiday Party</small>Holiday Trivia Draft</div>
+  <div class="brand"><small>2026 SG</small>Christmas Party</div>
   <div class="me"><span id="meName"></span><b id="meScore">0</b></div>
 </header>
 
@@ -98,9 +98,8 @@ input:focus{border-color:var(--orange);background:#fff}
   <!-- join -->
   <section class="screen" id="s-join">
     <div class="card">
-      <h1><em>HOLIDAY</em>Trivia Draft</h1>
+      <h1><em>2026 SG</em>Christmas Party</h1>
       <form id="joinForm" autocomplete="off">
-        <div id="codeWrap"><label for="code">Room code</label><input id="code" maxlength="6" inputmode="text" placeholder="ABCD"></div>
         <label for="name">Your name</label><input id="name" maxlength="18" placeholder="e.g. Elizabeth">
         <button class="go" type="submit">Join game ›</button>
         <p class="err" id="err"></p>
@@ -154,6 +153,15 @@ input:focus{border-color:var(--orange);background:#fff}
     <p class="muted" id="rankGap"></p>
   </section>
 
+  <!-- thank you -->
+  <section class="screen" id="s-thanks">
+    <div class="big-emoji">🎄</div>
+    <h2>Thank you!</h2>
+    <p class="score-line" style="max-width:320px">Thanks for all your hard work in 2026.</p>
+    <p class="score-line" style="color:var(--orange);font-weight:700;max-width:320px">Here's to celebrating even more in 2027! 🎉</p>
+    <div class="rankpill" id="thanksRank"></div>
+  </section>
+
   <!-- final -->
   <section class="screen" id="s-final">
     <div class="big-emoji">🎁</div>
@@ -180,7 +188,7 @@ let pid = store.getItem('trivia.pid');
 if(!pid){ pid = Math.random().toString(36).slice(2, 12); store.setItem('trivia.pid', pid); }
 
 const params = new URLSearchParams(location.search);
-let room = (params.get('room') || store.getItem('trivia.room') || '').toUpperCase().trim();
+const room = (params.get('room') || 'PARTY').toUpperCase().trim();   // fixed room: no code to type
 const R = p => `rooms/${room}/${p}`;
 let state = null, me = null, all = [], joined = false, unsubs = [], builtQ = '', tick = null;
 let myAnswers = {}, celebrated = '';
@@ -188,9 +196,7 @@ const celebrateOnce = key => { if(celebrated !== key){ celebrated = key; confett
 const loadAnswers = () => { try{ myAnswers = JSON.parse(store.getItem(`trivia.ans.${room}`)) || {}; }catch(e){ myAnswers = {}; } };
 const saveAnswers = () => store.setItem(`trivia.ans.${room}`, JSON.stringify(myAnswers));
 
-$('#code').value = room;
 $('#name').value = store.getItem('trivia.name') || '';
-if(params.get('room')) $('#codeWrap').style.display = 'none';
 
 function show(id){
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + id));
@@ -198,15 +204,13 @@ function show(id){
 
 $('#joinForm').addEventListener('submit', async e => {
   e.preventDefault();
-  room = $('#code').value.trim().toUpperCase();
   const name = $('#name').value.trim().slice(0, 18);
   const err = m => { $('#err').textContent = m; };
-  if(!room) return err('Enter the room code from the big screen.');
   if(!name) return err('Enter your name.');
   err('Joining…');
   try{
     const st = await RT.get(R('state'));
-    if(!st) return err('Room not found. Check the code on the big screen.');
+    if(!st) return err('The game isn\'t open yet. Ask the host to open the big screen.');
     const existing = await RT.get(R(`players/${pid}`));
     if(existing) await RT.update(R(`players/${pid}`), {name});
     else await RT.set(R(`players/${pid}`), {name, score:0, joinedAt:RT.now()});
@@ -304,6 +308,11 @@ function render(){
     $('#finalLine').innerHTML = `<b>${((me && me.score)||0).toLocaleString()}</b> points`;
     if(rank && rank <= 3) celebrateOnce('final');
     return show('final');
+  }
+  if(ph === 'thanks'){
+    $('#thanksRank').textContent = rank ? `You finished ${ord(rank)} with ${((me && me.score)||0).toLocaleString()} points` : '';
+    celebrateOnce('thanks');
+    return show('thanks');
   }
   show('wait');
 }

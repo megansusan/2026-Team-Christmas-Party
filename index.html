@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Holiday Trivia Draft</title>
+<title>2026 SG Christmas Party</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
@@ -35,7 +35,10 @@ svg{overflow:visible}
 .scene.houses{right:1vw;top:3vh;width:12vw}
 .scene.angel{right:1.5vw;top:38vh;width:8vw;transform:rotate(-8deg)}
 .scene.tree-r{right:-1vw;bottom:9vh;width:8.5vw}
-body[data-type="title"] .scene.l{opacity:0}
+body[data-type="title"] .scene.l,body[data-type="thanks"] .scene.l{opacity:0}
+.thanks .track{font-size:clamp(64px,8vw,124px)}
+.thanks .tag{font-size:clamp(19px,1.8vw,26px);line-height:1.45;margin-top:4px}
+.thanks .tag + .tag{margin-top:10px;color:var(--orange);font-weight:700}
 .sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 5s ease-in-out infinite}
 @keyframes sway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
 .nod{transform-box:fill-box;transform-origin:85% 90%;animation:nod 4s ease-in-out infinite}
@@ -176,8 +179,8 @@ body[data-type="title"] .scene.l{opacity:0}
 .gate.current .st{fill:var(--orange);stroke:var(--orange)}
 .gate.current{animation:twinkle 1.4s ease-in-out infinite}
 @keyframes twinkle{0%,100%{transform:scale(1.15) rotate(-10deg)}50%{transform:translateY(-4px) scale(1.35) rotate(14deg)}}
-body[data-type="title"] .gate .st,body[data-type="order"] .gate .st{fill:var(--mustard);stroke:var(--mustard)}
-body[data-type="title"] .gate,body[data-type="order"] .gate{animation:glow 2.4s ease-in-out infinite}
+body[data-type="title"] .gate .st,body[data-type="order"] .gate .st,body[data-type="thanks"] .gate .st{fill:var(--mustard);stroke:var(--mustard)}
+body[data-type="title"] .gate,body[data-type="order"] .gate,body[data-type="thanks"] .gate{animation:glow 2.4s ease-in-out infinite}
 body[data-type="title"] .gate:nth-child(3n),body[data-type="order"] .gate:nth-child(3n){animation-delay:.8s}
 body[data-type="title"] .gate:nth-child(3n+1),body[data-type="order"] .gate:nth-child(3n+1){animation-delay:1.6s}
 @keyframes glow{0%,100%{transform:scale(1)}50%{transform:scale(1.18) rotate(10deg)}}
@@ -212,8 +215,7 @@ body[data-type="title"] .gate:nth-child(3n+1),body[data-type="order"] .gate:nth-
 .qr{background:#fff;border-radius:14px;padding:12px;aspect-ratio:1;display:grid;place-items:center;color:var(--muted);font-size:13px}
 .qr img{width:100%;height:auto;display:block;image-rendering:pixelated}
 .room{margin-top:12px;font-size:14px;color:var(--muted)}
-.room b{display:block;font-family:var(--head);font-weight:800;font-size:44px;letter-spacing:.14em;color:var(--ink);line-height:1.1}
-.url{font-size:11px;color:var(--muted);word-break:break-all;margin-top:4px}
+.room b.url{display:block;font-weight:700;font-size:13px;color:var(--ink);word-break:break-all;margin-top:4px}
 .jhead{font-size:18px;color:var(--muted);margin-bottom:14px}
 .jhead b{font-family:var(--head);font-size:38px;color:var(--orange);margin-right:6px}
 .chips{display:flex;flex-wrap:wrap;gap:10px;max-height:330px;overflow:auto;align-content:flex-start}
@@ -318,103 +320,42 @@ body[data-type="title"] .gate:nth-child(3n+1),body[data-type="order"] .gate:nth-
    answer = index of the correct option (0 = A, 1 = B, 2 = C, 3 = D)
    cat    = Our Team | Traditions | Songs | Movies | Around the World | Nerd Alert
    fact   = optional; leave it out and no fun-fact box shows
+   time   = optional seconds for this question (default TIMER_SECONDS)
    ===================================================== */
 const QUESTIONS = [
-  {cat:'Our Team', q:'What is our team\'s anniversary?',
-   options:['May 10','August 10','May 26','June 26'], answer:2},
-  {cat:'Our Team', q:'What\'s our current team name?',
-   options:['Applied AI Product Engineering','Applied AI & Technology','AI Product Engineering','Technology & AI'], answer:1},
-  {cat:'Our Team', q:'How many functional teams are within our team?',
-   options:['5','6','7','8'], answer:2},
-  {cat:'Our Team', q:'What\'s Elizabeth\'s Korean name?',
-   options:['Bobae Lee','Dobae Lee','Bobee Lee','Boabae Lee'], answer:0},
-  {cat:'Around the World', q:'In Japan, what is a super popular Christmas Eve dinner?',
-   options:['Sushi platter','Hot pot','Roast turkey','KFC fried chicken'], answer:3,
+  {cat:'Around the World', time:15, q:'In Japan, what is a super popular Christmas Eve dinner?',
+   options:['Sushi platter','Beef tongue','Hot pot','KFC Fried Chicken'], answer:3,
    fact:'A 1974 "Kentucky for Christmas" ad started it. Families pre-order their bucket weeks in advance!'},
-  {cat:'Traditions', q:'Including Rudolph, how many reindeer pull Santa\'s sleigh?',
-   options:['8','9','10','12'], answer:1,
-   fact:'Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner, Blitzen, plus Rudolph, who was created in 1939 for a department store booklet.'},
-  {cat:'Songs', q:'Mariah Carey\'s "All I Want for Christmas Is You" came out in…',
-   options:['1989','1999','1994','2004'], answer:2,
-   fact:'It came out in 1994 but didn\'t reach #1 on the US Billboard Hot 100 until 2019, 25 years later.'},
-  {cat:'Movies', q:'In "Elf", Buddy\'s 4 food groups are candy, candy canes, candy corn and…',
-   options:['Syrup','Cookies','Chocolate','Gingerbread'], answer:0,
-   fact:'He also pours maple syrup all over his spaghetti. Breakfast of champions.'},
-  {cat:'Around the World', q:'London\'s giant Trafalgar Square Christmas tree is a gift every year from…',
+  {cat:'Movies', time:15, q:'In the movie "Love Actually", how does Mark confess his feelings to Juliet at her front door?',
+   options:['Cue cards','A boombox','A cupcake','A diamond ring'], answer:0,
+   fact:'He flips through a stack of cue cards at her door, telling her how he feels without saying a word.'},
+  {cat:'Our Team', time:15, q:'Currently on Directory, what\'s our current team name?',
+   options:['AVA Engineering','Applied AI Product Engineering','Applied AI & Technology','Sales Technology & AI'], answer:2},
+  {cat:'Around the World', time:15, q:'London\'s giant Trafalgar Square Christmas tree is a gift every year from…',
    options:['Sweden','Denmark','Finland','Norway'], answer:3,
    fact:'Norway has sent one every year since 1947 as a thank-you for Britain\'s help during World War II.'},
-  {cat:'Traditions', q:'Under which plant are you supposed to share a kiss?',
-   options:['Holly','Mistletoe','Ivy','Poinsettia'], answer:1,
-   fact:'Plot twist: mistletoe is a parasitic plant. It grows on trees and steals their water and nutrients.'},
-  {cat:'Songs', q:'"On the 5th day of Christmas, my true love gave to me…"',
-   options:['5 French hens','5 swans a-swimming','5 golden rings','5 drummers drumming'], answer:2,
-   fact:'Six of the first seven days are birds. Some historians think the "golden rings" were ring-necked pheasants, too!'},
-  {cat:'Movies', q:'What is the name of the Grinch\'s dog?',
-   options:['Max','Buddy','Rex','Snowy'], answer:0,
-   fact:'Max gets a single antler tied to his head and pulls the Grinch\'s whole sleigh down Mount Crumpit.'},
-  {cat:'Songs', q:'Frosty the Snowman has a corncob pipe and a ___ nose',
-   options:['carrot','coal','pebble','button'], answer:3,
-   fact:'No carrot in the lyrics! It\'s "a corncob pipe and a button nose and two eyes made out of coal."'},
-  {cat:'Movies', q:'In "Home Alone", where is the McCallister family flying when they leave Kevin behind?',
-   options:['London','Paris','Rome','New York'], answer:1,
-   fact:'Kevin finally makes it to a big city in the sequel: Home Alone 2: Lost in New York.'},
-  {cat:'Around the World', q:'In which country do people eat 12 grapes at midnight on New Year\'s Eve?',
-   options:['Italy','Spain','Greece','France'], answer:1,
-   fact:'One grape for each chime of the clock. Finish all 12 in time for good luck in every month of the year!'},
-  {cat:'Traditions', q:'Before glass ornaments, what did people hang on Christmas trees?',
+  {cat:'Around the World', time:15, q:'On Orchard Road in Singapore, which company is the main sponsor of Christmas lights?',
+   options:['Singtel','Boon Tong Kee','Hitachi','Apple'], answer:2},
+  {cat:'Our Team', time:15, q:'How many countries has Aayush lived in?',
+   options:['1','3','5','7'], answer:1},
+  {cat:'Songs', time:15, q:'Mariah Carey\'s "All I Want for Christmas Is You" came out in…',
+   options:['1989','1999','1994','2004'], answer:2,
+   fact:'It came out in 1994 but didn\'t reach #1 on the US Billboard Hot 100 until 2019, 25 years later.'},
+  {cat:'Our Team', time:15, q:'What is the name of Elizabeth\'s daughter?',
+   options:['Minji','Sohee','Jessica','Leah'], answer:3},
+  {cat:'Traditions', time:15, q:'Before glass ornaments, what did people hang on Christmas trees?',
    options:['Apples','Pinecones','Candy canes','Bells'], answer:0,
    fact:'Apples came from the "Paradise tree" in medieval plays. Glass baubles only took off in Germany in the 1800s.'},
-  {cat:'Songs', q:'Who sang the 2014 holiday hit "Santa Tell Me"?',
-   options:['Taylor Swift','Ariana Grande','Selena Gomez','Sabrina Carpenter'], answer:1,
-   fact:'Ariana co-wrote it, and it climbs back up the charts almost every December.'},
-  {cat:'Songs', q:'Who sang "Underneath the Tree" (2013)?',
-   options:['Carrie Underwood','Pink','Kelly Clarkson','Katy Perry'], answer:2,
-   fact:'It\'s from her first Christmas album, Wrapped in Red.'},
-  {cat:'Songs', q:'Who sang "Mistletoe" (2011)?',
-   options:['Shawn Mendes','Justin Bieber','Ed Sheeran','Harry Styles'], answer:1,
-   fact:'It was the lead single from his holiday album, Under the Mistletoe.'},
-  {cat:'Songs', q:'Who sang "Christmas Tree Farm" (2019)?',
-   options:['Taylor Swift','Gwen Stefani','Meghan Trainor','Ariana Grande'], answer:0,
-   fact:'Taylor really did grow up on a Christmas tree farm in Pennsylvania.'},
-  {cat:'Songs', q:'Who sang "Rockin\' Around the Christmas Tree" (1958)?',
-   options:['Dolly Parton','Doris Day','Patsy Cline','Brenda Lee'], answer:3,
-   fact:'She recorded it at just 13, and it finally hit #1 in the US in 2023, 65 years later!'},
-  {cat:'Songs', q:'Who sang "Feliz Navidad" (1970)?',
-   options:['Julio Iglesias','José Feliciano','Ricky Martin','Enrique Iglesias'], answer:1,
-   fact:'He wrote it while living far from his family in Puerto Rico and missing home.'},
-  {cat:'Songs', q:'Who sang "Merry Christmas" (2021) with Elton John?',
-   options:['Harry Styles','Sam Smith','Ed Sheeran','Lewis Capaldi'], answer:2,
-   fact:'Both stars gave their profits from the song to charity.'},
-  {cat:'Songs', q:'Finish the lyric: "Santa baby, slip a ___ under the tree"',
-   options:['ring','sable','car','bow'], answer:1,
-   fact:'Eartha Kitt first recorded it in 1953. A sable is a very fancy fur coat.'},
-  {cat:'Songs', q:'Finish the lyric: "Rockin\' around the Christmas tree, at the Christmas party ___"',
-   options:['stop','top','hop','pop'], answer:2,
-   fact:'Back in 1958, a "hop" was a dance party, like a school sock hop.'},
-  {cat:'Around the World', q:'In Australia, Christmas falls in which season?',
-   options:['Winter','Spring','Summer','Autumn'], answer:2,
-   fact:'Plenty of Aussies spend Christmas Day at the beach with a barbecue.'},
-  {cat:'Movies', q:'In "Love Actually", how does Mark confess his feelings to Juliet at her front door?',
-   options:['Cue cards','A song','A cake','A text message'], answer:0,
-   fact:'He plays carols on a boombox so Juliet thinks he\'s a carol singer, then flips through the cards.'},
-  {cat:'Traditions', q:'Which red Christmas plant is native to Mexico?',
-   options:['Holly','Amaryllis','Poinsettia','Mistletoe'], answer:2,
-   fact:'It\'s named after Joel Poinsett, the first US minister to Mexico, who brought it to the US in the 1820s.'},
-  {cat:'Around the World', q:'Which Singapore street lights up every year for Christmas?',
-   options:['Arab Street','Orchard Road','Club Street','Haji Lane'], answer:1,
-   fact:'The Orchard Road Christmas Light-Up has been a Singapore tradition since 1984.'},
-  {cat:'Around the World', q:'Who organises the Orchard Road Christmas Light-Up every year?',
-   options:['National Parks Board','Orchard Road Business Association','Sentosa Development Corporation','Changi Airport Group'], answer:1,
-   fact:'The shops and malls along Orchard Road team up through their business association, with a different line-up of brand sponsors each year.'},
-  {cat:'Nerd Alert', q:'Why do programmers always mix up Halloween and Christmas?',
-   options:['Both fall in Q4 sprints','Because OCT 31 = DEC 25','Because 0xBOO = 0xMAS','Both are UTC holidays'], answer:1,
-   fact:'31 in octal (base 8) is 3 × 8 + 1 = 25 in decimal. Happy Octal 31st! 🤓'},
-  {cat:'Nerd Alert', q:'How would Santa write "Ho Ho Ho" as a regex?', code:true,
+  {cat:'Movies', time:15, q:'In "Home Alone", where is the McCallister family flying to when they leave Kevin behind?',
+   options:['London','Paris','Rome','New York'], answer:1,
+   fact:'Kevin finally makes it to a big city in the sequel: Home Alone 2: Lost in New York.'},
+  {cat:'Our Team', time:15, q:'What is our team\'s anniversary?',
+   options:['May 10','August 10','May 26','June 26'], answer:2},
+  {cat:'Nerd Alert', time:20, q:'How would Santa write ‘Ho Ho Ho’ as a regex?', code:true,
    options:['Ho{3}','(Ho){3}','(Ho ){2}Ho','[Ho ]{3}'], answer:2,
    fact:'Ho{3} matches "Hooo", (Ho){3} matches "HoHoHo" with no spaces, and [Ho ]{3} matches any 3 of those characters, like "oH ".'},
-  {cat:'Nerd Alert', q:'Why did the elf\'s code fail review?',
-   options:['He named every variable "Rudolph"','He pushed to main on Christmas Eve','His PR was 10,000 lines of tinsel','Too many side effects: he kept wrapping things'], answer:3,
-   fact:'In code, a "side effect" is when a function changes things outside itself, and a "wrapper" is a function that wraps another one. Elves just can\'t help it. 🎁'},
+  {cat:'Nerd Alert', time:25, q:'Why did the elf\'s code fail review?',
+   options:['He named every variable "Rudolph"','He pushed to main on Christmas Eve','His PR was 10,000 lines of tinsel','Too many side effects: he kept wrapping things'], answer:2},
 ];
 const TIEBREAKER = {
   q:'In the song "The 12 Days of Christmas", how many gifts are given in total?',
@@ -422,6 +363,7 @@ const TIEBREAKER = {
   fact:'Add up every gift from all 12 days (1 + 3 + 6 + 10 + …) and you get 364: almost one gift for every day of the year!'
 };
 const TIMER_SECONDS = 20;
+const secs = s => (s && s.time) || TIMER_SECONDS;
 const DEFAULT_PLAYERS = 12;
 /* ===================================================== */
 
@@ -448,10 +390,21 @@ function tierPath(cx, top, bottom, w, n, drop=.5){
   for(let i=1;i<=n;i++){ const x = cx - w + step*i; d += ` Q${(x - step/2).toFixed(1)} ${(bottom + step*drop).toFixed(1)} ${x.toFixed(1)} ${bottom}`; }
   return d + ' Z';
 }
-const ballG = (x, y, r=6) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="${C.ball}"/>
-  <path d="M${-r*.85} ${-r*.4} Q0 0 ${-r*.4} ${r*.85}" fill="none" stroke="#fff" stroke-width="${(r*.2).toFixed(1)}" stroke-linecap="round"/>
-  <path d="M${r*.4} ${-r*.85} Q0 0 ${r*.85} ${r*.4}" fill="none" stroke="#fff" stroke-width="${(r*.2).toFixed(1)}" stroke-linecap="round"/></g>`;
-// pine: lime tiers with a white snow fringe under each, plus tennis-ball ornaments
+const f1 = n => n.toFixed(2);
+// red apple ornament: two overlapping circles, stem, leaf, soft highlight
+const appleG = (x, y, r=6) => `<g transform="translate(${x} ${y})">
+  <circle cx="${f1(-r*.38)}" cy="${f1(r*.12)}" r="${f1(r*.78)}" fill="${C.red}"/><circle cx="${f1(r*.38)}" cy="${f1(r*.12)}" r="${f1(r*.78)}" fill="${C.red}"/>
+  <rect x="${f1(-r*.09)}" y="${f1(-r*1.05)}" width="${f1(r*.18)}" height="${f1(r*.5)}" rx="${f1(r*.09)}" fill="${C.brown}"/>
+  <ellipse cx="${f1(r*.42)}" cy="${f1(-r*.82)}" rx="${f1(r*.42)}" ry="${f1(r*.19)}" transform="rotate(-30 ${f1(r*.42)} ${f1(-r*.82)})" fill="${C.limeDD}"/>
+  <ellipse cx="${f1(-r*.48)}" cy="${f1(-r*.08)}" rx="${f1(r*.16)}" ry="${f1(r*.26)}" fill="#fff" opacity=".45"/></g>`;
+// golden star ornament (soft rounded points)
+const starOrnG = (x, y, r=6, fill=C.mustard) => {
+  const pts = Array.from({length:10}, (_,k) => { const a = (-90 + 36*k)*Math.PI/180, d = k%2 ? r*.46 : r; return `${f1(d*Math.cos(a))},${f1(d*Math.sin(a))}`; }).join(' ');
+  return `<polygon transform="translate(${x} ${y})" points="${pts}" fill="${fill}" stroke="${fill}" stroke-width="${f1(r*.22)}" stroke-linejoin="round"/>`;
+};
+// alternate apples and stars
+const ornG = (x, y, r, k) => k % 2 ? starOrnG(x, y, r*1.15) : appleG(x, y, r);
+// pine: lime tiers with a white snow fringe under each, plus apple & star ornaments
 function treeG(){
   const tiers = [[92,170,60,5],[52,124,48,4],[18,80,36,3],[0,40,22,2]];
   let g = `<rect x="53" y="164" width="14" height="24" fill="${C.brown}"/>`;
@@ -460,7 +413,8 @@ function treeG(){
     g += `<path d="${tierPath(60,t,b-6,w*(b-6-t)/(b-t),n,.5)}" fill="${C.lime}"/>`;
     g += `<path d="M60 ${t} L${60+w*(b-6-t)/(b-t)} ${b-6} L60 ${b-6} Z" fill="${C.limeD}" opacity=".45"/>`;
   }
-  g += ballG(44,112,5.5) + ballG(78,98,5) + ballG(52,150,6) + ballG(84,146,5.5) + ballG(62,62,4.5);
+  g += appleG(44,112,5.5) + starOrnG(80,98,6) + starOrnG(50,150,6.5) + appleG(84,146,5.8) + appleG(62,64,4.6) + starOrnG(36,72,4.2);
+  g += starOrnG(60,-3,9.5);   // tree-top star
   return g;
 }
 const tree = (cls='') => wrap(treeG(), '0 0 120 190', cls);
@@ -527,7 +481,7 @@ const giftG = (x, y, s, body, ribbon) => `<g transform="translate(${x} ${y}) sca
   <rect x="28.5" y="19" width="7" height="41" fill="${ribbon}"/>
   <path d="M32 18 C24 6 14 10 20 17 Z M32 18 C40 6 50 10 44 17 Z" fill="${ribbon}"/></g>`;
 const gift = (body, ribbon, cls='') => wrap(giftG(0,0,1,body,ribbon), '0 0 64 64', cls);
-const gifts = (cls='') => wrap(giftG(0,10,1,C.orange,C.paper) + giftG(50,26,.8,C.blue,C.mustard) + ballG(108,70,6), '0 0 120 80', cls);
+const gifts = (cls='') => wrap(giftG(0,10,1,C.orange,C.paper) + giftG(50,26,.8,C.blue,C.mustard) + appleG(108,70,6), '0 0 120 80', cls);
 
 const caneD = 'M17 42V13a6.5 6.5 0 0 0-13 0';
 const cane = (h=22, cls='') => `<svg class="${cls}" width="${(h*22/46).toFixed(1)}" height="${h}" viewBox="0 0 22 46" aria-hidden="true">
@@ -548,7 +502,7 @@ const pencil = wrap(`<g transform="rotate(35 30 32)">
     .forEach(d => g += `<path d="${d}" fill="none" stroke="${C.drift}" stroke-width="3" stroke-linecap="round"/>`);
   for(let i=0;i<9;i++){ const x = 300 + i*46, y = 880 - i*10 - Math.sin(i)*8, o = i%2 ? 9 : -9;
     g += `<ellipse cx="${x}" cy="${y+o}" rx="4" ry="7" transform="rotate(80 ${x} ${y+o})" fill="${C.brownL}" opacity=".35"/>`; }
-  [[120,300],[1330,430],[250,750],[1190,820],[700,60],[990,40],[1380,600],[60,640]].forEach(([x,y]) => g += ballG(x,y,7));
+  [[120,300],[1330,430],[250,750],[1190,820],[700,60],[990,40],[1380,600],[60,640]].forEach(([x,y], k) => g += ornG(x,y,7,k));
   $('#bgart').innerHTML = `<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">${g}</svg>`;
 })();
 $('#scTreeL1').innerHTML = tree();
@@ -567,17 +521,17 @@ const heroArt = wrap(`
   <g transform="translate(140 250) rotate(-10 60 70) scale(1.05)">${angelG(C.orange, C.blue, C.skin)}</g>
   <g transform="translate(262 268) rotate(8 60 70) scale(1)">${angelG(C.orange, C.mustard, C.skin2)}</g>
   ${giftG(40,350,.9,C.orange,C.paper)}${giftG(96,372,.7,C.blue,C.mustard)}
-  ${ballG(206,226,7)}${ballG(400,250,6)}${ballG(30,300,6)}`, '0 -10 440 450');
+  ${appleG(206,226,7)}${starOrnG(400,250,7)}${starOrnG(30,300,6.5)}`, '0 -10 440 450');
 
 /* ---------- slides ---------- */
 const slides = [
   {type:'title'}, {type:'lobby'}, {type:'rules'},
   ...QUESTIONS.map((q,i) => ({type:'q', i, ...q})),
-  {type:'tie', ...TIEBREAKER}, {type:'order'}
+  {type:'tie', ...TIEBREAKER}, {type:'order'}, {type:'thanks'}
 ];
 const stage = $('#stage');
-const timerSVG = `<div class="timer" title="Click to restart timer"><svg viewBox="0 0 66 66">
-  <circle class="bg" cx="33" cy="33" r="26"/><circle class="fg" cx="33" cy="33" r="26"/></svg><span class="tnum">${TIMER_SECONDS}</span></div>`;
+const timerSVG = (t = TIMER_SECONDS) => `<div class="timer" title="Click to restart timer"><svg viewBox="0 0 66 66">
+  <circle class="bg" cx="33" cy="33" r="26"/><circle class="fg" cx="33" cy="33" r="26"/></svg><span class="tnum">${t}</span></div>`;
 const peeks = [
   () => `<div class="peek deer">${deer()}</div>`,
   () => `<div class="peek gifts">${gifts()}</div>`,
@@ -596,7 +550,7 @@ function slideHTML(s){
       <h2 class="h-track"><span class="track">Join the game</span></h2>
       <p class="sub">Scan with your phone camera, then type your name.</p>
       <div class="lobby-grid">
-        <div class="joinbox"><div class="qr" id="qr"></div><div class="room">Room code <b id="roomCode"></b></div><div class="url" id="joinUrl"></div></div>
+        <div class="joinbox"><div class="qr" id="qr"></div><div class="room">or open <b class="url" id="joinUrl"></b></div></div>
         <div><div class="jhead"><b id="jCount">0</b>players joined</div><div class="chips" id="chips"></div></div>
       </div>
       <div class="lobby-foot"><span id="modeNote"></span>
@@ -606,10 +560,10 @@ function slideHTML(s){
     <div class="hero">
       <div class="hero-art">${heroArt}</div>
       <div class="hero-text">
-        <span class="eyebrow">Team Holiday Party</span>
-        <h1><span class="big">HOLIDAY</span><span class="track">Trivia Draft</span></h1>
+        <span class="eyebrow">Team Trivia Game</span>
+        <h1><span class="big">2026 SG</span><span class="track">Christmas Party</span></h1>
         <p class="tag">Answer right · earn candy canes · pick your gift first</p>
-        <div class="pills"><span>${QUESTIONS.length} questions</span><span>candy cane points</span><span>everyone gets a gift</span></div>
+        <div class="pills"><span>${QUESTIONS.length} questions</span><span>fastest wins</span><span>everyone gets a gift</span></div>
         <button class="btn start" data-act="next">Let's go ›</button>
         <p class="keys"><kbd>←</kbd><kbd>→</kbd> move · <kbd>Space</kbd> reveal · <kbd>S</kbd> scores · <kbd>F</kbd> fullscreen</p>
       </div>
@@ -627,7 +581,7 @@ function slideHTML(s){
     </div>${peeks[0]()}</div>`;
   if(s.type==='q'){ const c = CATS[s.cat] || CATS.Traditions; return `
     <div class="card" style="--c:${c.c};--ct:${c.t}"><div class="card-scroll">
-      <div class="qhead"><span class="cat">${esc(s.cat)}</span><span class="qnum">Question <b>${s.i+1}</b> of ${QUESTIONS.length}<em class="ans-count"></em></span>${timerSVG}</div>
+      <div class="qhead"><span class="cat">${esc(s.cat)}</span><span class="qnum">Question <b>${s.i+1}</b> of ${QUESTIONS.length}<em class="ans-count"></em></span>${timerSVG(secs(s))}</div>
       <h2 class="qtext">${esc(s.q)}</h2>
       <div class="opts">${s.options.map((o,k)=>`<button class="opt" data-act="reveal"><span class="letter">${'ABCD'[k]}</span><span${s.code ? ' class="code"' : ''}>${esc(o)}</span></button>`).join('')}</div>
       <button class="btn pill check" data-act="check">Check answer</button>
@@ -641,6 +595,16 @@ function slideHTML(s){
       <div class="bignum">?</div>
       <div class="fact"><b>Fun fact:</b> ${esc(s.fact)}</div>
     </div>${peeks[1]()}</div>`;
+  if(s.type==='thanks') return `
+    <div class="hero thanks">
+      <div class="hero-art">${heroArt}</div>
+      <div class="hero-text">
+        <span class="eyebrow">2026 SG Christmas Party</span>
+        <h1><span class="big">2026 ✦ 2027</span><span class="track">Thank you!</span></h1>
+        <p class="tag">Thanks for all your hard work in 2026.</p>
+        <p class="tag">Here's to celebrating even more in 2027! 🎉</p>
+      </div>
+    </div>`;
   if(s.type==='order') return `
     <div class="card"><div class="card-scroll">
       <h2 class="h-track"><span class="track">Picking Order</span></h2>
@@ -653,7 +617,7 @@ stage.innerHTML = slides.map(s => `<section class="slide">${slideHTML(s)}</secti
 const slideEls = [...stage.children];
 const FIRST_Q = slides.findIndex(s => s.type === 'q');
 
-/* ---------- tennis-ball progress ---------- */
+/* ---------- star progress ---------- */
 const starPts = (R, r) => Array.from({length:10}, (_,k) => { const a = (-90 + 36*k)*Math.PI/180, d = k%2 ? r : R; return `${(d*Math.cos(a)).toFixed(2)},${(d*Math.sin(a)).toFixed(2)}`; }).join(' ');
 $('#gates').innerHTML = QUESTIONS.map((_,k) => `<button class="gate" data-q="${k}" title="Question ${k+1}"><svg viewBox="-12 -12 24 24">
   <polygon class="st" points="${starPts(10, 4.4)}" stroke-width="2.4" stroke-linejoin="round"/></svg></button>`).join('');
@@ -685,7 +649,7 @@ function go(n){
 function advance(){
   const s = slides[cur], el = slideEls[cur];
   if((s.type==='q'||s.type==='tie') && !el.classList.contains('revealed')) return s.type==='q' ? revealSoon() : reveal();
-  if(s.type==='order') return orderNext();
+  if(s.type==='order' && orderShown < document.querySelectorAll('.orow').length) return orderNext();
   if(s.type==='q' && live.length && !lbShown) return showLeaderboard();
   go(cur+1);
 }
@@ -717,9 +681,9 @@ const CIRC = 2*Math.PI*26;
 function startTimer(){
   const el = slideEls[cur].querySelector('.timer'); if(!el) return;
   stopTimer();
-  const fg = el.querySelector('.fg'), num = el.querySelector('.tnum'), total = TIMER_SECONDS*1000, end = Date.now()+total;
+  const fg = el.querySelector('.fg'), num = el.querySelector('.tnum'), T = secs(slides[cur]), total = T*1000, end = Date.now()+total;
   fg.style.strokeDasharray = CIRC; fg.style.strokeDashoffset = 0;
-  el.classList.remove('hurry','done'); num.textContent = TIMER_SECONDS;
+  el.classList.remove('hurry','done'); num.textContent = T;
   tInt = setInterval(() => {
     const left = Math.max(0, end - Date.now());
     fg.style.strokeDashoffset = CIRC * (1 - left/total);
@@ -747,14 +711,14 @@ const chime = () => [1318.5, 1568, 2093].forEach((f,i) => tone(f, i*.09, .9, .1)
 const ding  = () => { tone(880, 0, .5, .12); tone(880, .28, .7, .12); };
 const blip  = () => tone(1046.5, 0, .25, .07);
 
-/* ---------- burst: tennis balls & confetti dots ---------- */
+/* ---------- burst: apples, stars & confetti dots ---------- */
 const dotColors = [C.orange, C.mustard, C.blue, C.lime, '#fff'];
 function burst(x, y, n=24){
   for(let i=0;i<n;i++){
     const s = document.createElement('span'), size = 12 + Math.random()*12;
     s.className = 'spark';
     s.innerHTML = i % 3 === 0
-      ? `<svg width="${size}" height="${size}" viewBox="-10 -10 20 20">${ballG(0,0,9)}</svg>`
+      ? `<svg width="${size}" height="${size}" viewBox="-10 -10 20 20">${i % 2 ? appleG(0,1,8) : starOrnG(0,0,9.5)}</svg>`
       : `<svg width="${size*.7}" height="${size*.7}" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="${dotColors[i%dotColors.length]}"/></svg>`;
     s.style.left = (x - size/2)+'px'; s.style.top = (y - size/2)+'px';
     document.body.appendChild(s);
@@ -892,19 +856,16 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- live game: phones join, answer, and get ranked ---------- */
-const ROOM_KEY = 'holidayTriviaDraft.room';
-const newCode = () => Array.from({length:4}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random()*23)]).join('');
-let room = localStorage.getItem(ROOM_KEY);
-if(!room){ room = newCode(); localStorage.setItem(ROOM_KEY, room); }
+// One fixed game room: the big screen is the admin, players never type a code.
+const room = 'PARTY';
 const R = p => p ? `rooms/${room}/${p}` : `rooms/${room}`;
 let live = [], unAns = null, lbShown = false;
 const qStart = {}, scored = new Set();
 const publish = v => RT.update(R('state'), v).catch(() => {});
-const joinURL = () => new URL(`play.html?room=${room}`, location.href).href;
+const joinURL = () => new URL('play.html', location.href).href;
 
 function renderJoin(){
   const url = joinURL();
-  $('#roomCode').textContent = room;
   $('#joinUrl').textContent = url.replace(/^https?:\/\//, '');
   if(typeof qrcode !== 'undefined'){ const q = qrcode(0, 'M'); q.addData(url); q.make(); $('#qr').innerHTML = q.createImgTag(6, 0); }
   else $('#qr').textContent = 'QR code needs internet';
@@ -930,11 +891,12 @@ function onSlideLive(){
   if(unAns){ unAns(); unAns = null; }
   if(s.type === 'title' || s.type === 'lobby' || s.type === 'rules') return publish({phase:'lobby', total:QUESTIONS.length});
   if(s.type === 'order') return publish({phase:'final'});
+  if(s.type === 'thanks'){ setTimeout(() => { burst(innerWidth*.62, innerHeight*.45, 50); chime(); }, 450); return publish({phase:'thanks'}); }
   if(s.type !== 'q' || el.classList.contains('revealed')) return;
   lbShown = false;
   qStart[s.i] = RT.now();
   publish({phase:'question', qi:s.i, total:QUESTIONS.length, text:s.q, cat:s.cat, options:s.options, code:!!s.code,
-           startAt:qStart[s.i], duration:TIMER_SECONDS, answer:null, dist:null});
+           startAt:qStart[s.i], duration:secs(s), answer:null, dist:null});
   const idx = cur, chip = el.querySelector('.ans-count');
   unAns = RT.on(R(`answers/${s.i}`), v => {
     const n = Object.keys(v || {}).filter(id => live.some(p => p.id === id)).length;
@@ -967,7 +929,7 @@ async function scoreQuestion(s, el){
   if(!live.length || scored.has(s.i)) return;
   scored.add(s.i);
   const [answers, roster] = await Promise.all([RT.get(R(`answers/${s.i}`)), RT.get(R('players'))]);
-  const upd = {}, dist = [0, 0, 0, 0], total = TIMER_SECONDS * 1000;
+  const upd = {}, dist = [0, 0, 0, 0], total = secs(s) * 1000;
   Object.values(answers || {}).forEach(a => { if(a && dist[a.choice] !== undefined) dist[a.choice]++; });
   Object.entries(roster || {}).forEach(([id, p]) => {
     const a = (answers || {})[id], ok = !!a && a.choice === s.answer;
@@ -1007,9 +969,8 @@ function showLeaderboard(){
 function closeLeaderboard(){ $('#lb').classList.remove('open'); }
 
 async function newGame(){
-  if(!confirm('Start a new game? This clears everyone who joined and all scores, and makes a new room code.')) return;
+  if(!confirm('Start a new game? This clears everyone who joined and all scores.')) return;
   await Promise.all(['answers', 'players', 'state'].map(k => RT.remove(R(k)).catch(() => {})));
-  room = newCode(); localStorage.setItem(ROOM_KEY, room);
   location.reload();
 }
 
