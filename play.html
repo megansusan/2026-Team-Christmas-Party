@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5EDDA">
+<title>Holiday Trivia Draft · Play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5EDDA; --paper:#FFFBF3; --well:#F1E7D0; --well2:#E9DDC2;
+  --ink:#3B2A26; --muted:#8A7465;
+  --lime:#B7D334; --lime-d:#7FA526; --orange:#EE8A2A; --orange-d:#C9681A;
+  --mustard:#F4BE2C; --blue:#8DBBE6; --blue-d:#4F86C2; --blue-l:#E3EEF9; --rose:#F3C3B0; --brown:#4E3229;
+  --head:'Bricolage Grotesque','DM Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;min-height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.14;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .15 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer;border:0}
+
+header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+.brand{font-family:var(--head);font-weight:800;font-size:17px;letter-spacing:-.01em;flex:1}
+.brand small{display:block;font-family:'DM Sans';font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange)}
+.me{display:none;align-items:center;gap:8px;background:var(--paper);border-radius:999px;padding:6px 6px 6px 14px;font-weight:700;font-size:14px;box-shadow:0 3px 10px rgba(78,50,41,.1)}
+.me b{background:var(--ink);color:#fff;border-radius:999px;padding:4px 10px;font-family:var(--head)}
+body.joined .me{display:flex}
+
+main{flex:1;display:flex;flex-direction:column;padding:6px 16px 20px}
+.screen{display:none;flex:1;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;animation:in .35s ease}
+.screen.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.card{background:var(--paper);border-radius:24px;padding:26px 22px;width:100%;max-width:420px;box-shadow:0 14px 40px rgba(78,50,41,.12)}
+h1{font-family:var(--head);font-weight:800;font-size:clamp(34px,10vw,46px);line-height:.95;letter-spacing:-.025em}
+h1 em{display:block;font-style:normal;font-size:.42em;letter-spacing:.3em;color:var(--orange);margin-bottom:8px}
+h2{font-family:var(--head);font-weight:800;font-size:clamp(28px,8vw,40px);letter-spacing:-.02em;line-height:1.05}
+.muted{color:var(--muted)}
+label{display:block;text-align:left;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+input{width:100%;font-size:20px;font-weight:600;background:var(--well);border:2px solid transparent;border-radius:14px;padding:13px 16px;outline:none}
+input:focus{border-color:var(--orange);background:#fff}
+#code{text-transform:uppercase;letter-spacing:.2em;font-family:var(--head);font-weight:800}
+.go{width:100%;margin-top:20px;background:var(--orange);color:#fff;font-weight:700;font-size:20px;padding:15px;border-radius:999px;box-shadow:0 5px 0 var(--orange-d)}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 var(--orange-d)}
+.err{color:#C23A22;font-weight:600;font-size:15px;min-height:20px;margin-top:10px}
+.big-emoji{font-size:64px;line-height:1}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.dots::after{content:'';animation:dots 1.4s steps(4) infinite}
+@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+
+/* question */
+#s-question{justify-content:flex-start;gap:12px}
+.qmeta{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:14px;font-weight:700;color:var(--muted)}
+.cat{background:var(--ink);color:#fff;border-radius:999px;padding:4px 12px;font-size:12px;letter-spacing:.05em}
+.qtext{font-family:var(--head);font-weight:700;font-size:clamp(20px,5.6vw,26px);line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+.bar{width:100%;height:8px;background:var(--well2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--orange);transform-origin:left;border-radius:99px}
+.answers{flex:1;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:46vh}
+.ans{border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px 10px;
+  font-weight:700;font-size:clamp(15px,4.4vw,19px);line-height:1.2;box-shadow:0 6px 0 rgba(0,0,0,.14);transition:transform .1s}
+.ans:active{transform:translateY(4px) scale(.98);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.ans .L{font-family:var(--head);font-weight:800;font-size:clamp(30px,9vw,42px);line-height:1}
+.ans.code span{font-family:ui-monospace,'SF Mono',Menlo,monospace}
+.ans:nth-child(1){background:var(--orange);color:#fff}.ans:nth-child(2){background:var(--lime)}
+.ans:nth-child(3){background:var(--mustard)}.ans:nth-child(4){background:var(--blue)}
+
+/* results */
+.result-ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font-size:72px;color:#fff}
+.good .result-ring{background:var(--lime-d)}
+.bad .result-ring{background:#E07A5F}
+.gain{font-family:var(--head);font-weight:800;font-size:44px;letter-spacing:-.02em}
+.good .gain{color:var(--lime-d)}
+.bad .gain{font-size:19px;font-family:'DM Sans';font-weight:600;color:var(--ink);max-width:320px}
+.rankpill{background:var(--paper);border-radius:999px;padding:10px 22px;font-weight:700;font-size:17px;box-shadow:0 4px 14px rgba(78,50,41,.1)}
+.bigrank{font-family:var(--head);font-weight:800;font-size:clamp(96px,30vw,150px);line-height:.9;letter-spacing:-.05em;color:var(--orange)}
+.bigrank sup{font-size:.35em;vertical-align:top;margin-left:4px;letter-spacing:0}
+.score-line{font-size:18px;font-weight:600}
+.score-line b{font-family:var(--head);font-size:24px}
+.picked{display:flex;align-items:center;gap:12px;background:var(--paper);border-radius:18px;padding:12px 18px 12px 12px;font-weight:700;font-size:18px;box-shadow:0 4px 14px rgba(78,50,41,.1)}
+.picked .L{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-family:var(--head);font-weight:800;font-size:20px}
+
+.spark{position:fixed;z-index:40;pointer-events:none;border-radius:50%}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><small>Team Holiday Party</small>Holiday Trivia Draft</div>
+  <div class="me"><span id="meName"></span><b id="meScore">0</b></div>
+</header>
+
+<main>
+  <!-- join -->
+  <section class="screen" id="s-join">
+    <div class="card">
+      <h1><em>HOLIDAY</em>Trivia Draft</h1>
+      <form id="joinForm" autocomplete="off">
+        <div id="codeWrap"><label for="code">Room code</label><input id="code" maxlength="6" inputmode="text" placeholder="ABCD"></div>
+        <label for="name">Your name</label><input id="name" maxlength="18" placeholder="e.g. Elizabeth">
+        <button class="go" type="submit">Join game ›</button>
+        <p class="err" id="err"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- waiting in lobby -->
+  <section class="screen" id="s-wait">
+    <div class="big-emoji pulse">🎄</div>
+    <h2>You're in, <span id="waitName"></span>!</h2>
+    <p class="muted">Look for your name on the big screen.<br>The game starts soon<span class="dots"></span></p>
+  </section>
+
+  <!-- question -->
+  <section class="screen" id="s-question">
+    <div class="qmeta"><span class="cat" id="qCat"></span><span id="qNum"></span></div>
+    <p class="qtext" id="qText"></p>
+    <div class="bar"><i id="qBar"></i></div>
+    <div class="answers" id="answers"></div>
+  </section>
+
+  <!-- answered, waiting -->
+  <section class="screen" id="s-locked">
+    <div class="big-emoji pulse">⏳</div>
+    <h2>Answer locked in!</h2>
+    <div class="picked" id="lockedPick"></div>
+    <p class="muted" id="lockedNote">Waiting for everyone else<span class="dots"></span></p>
+  </section>
+
+  <!-- time's up without answering -->
+  <section class="screen" id="s-timeup">
+    <div class="big-emoji">⏰</div>
+    <h2>Time's up!</h2>
+    <p class="muted">Get ready for the next one.</p>
+  </section>
+
+  <!-- result after reveal -->
+  <section class="screen" id="s-result">
+    <div class="result-ring" id="resIcon"></div>
+    <h2 id="resTitle"></h2>
+    <div class="gain" id="resGain"></div>
+    <div class="rankpill" id="resRank"></div>
+  </section>
+
+  <!-- leaderboard -->
+  <section class="screen" id="s-rank">
+    <p class="muted" style="font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:13px">You're in</p>
+    <div class="bigrank" id="rankNum"></div>
+    <p class="score-line" id="rankLine"></p>
+    <p class="muted" id="rankGap"></p>
+  </section>
+
+  <!-- final -->
+  <section class="screen" id="s-final">
+    <div class="big-emoji">🎁</div>
+    <p class="muted" style="font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:13px">Final place</p>
+    <div class="bigrank" id="finalNum"></div>
+    <h2 id="finalTitle"></h2>
+    <p class="score-line" id="finalLine"></p>
+  </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="rt.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ord = n => n + (['th','st','nd','rd'][(n % 100 - 20) % 10] || ['th','st','nd','rd'][n % 100] || 'th');
+const LETTER_BG = ['var(--orange)','var(--lime)','var(--mustard)','var(--blue)'];
+
+// Demo mode shares one browser, so keep each tab's identity separate there.
+const store = RT.mode === 'demo' ? sessionStorage : localStorage;
+let pid = store.getItem('trivia.pid');
+if(!pid){ pid = Math.random().toString(36).slice(2, 12); store.setItem('trivia.pid', pid); }
+
+const params = new URLSearchParams(location.search);
+let room = (params.get('room') || store.getItem('trivia.room') || '').toUpperCase().trim();
+const R = p => `rooms/${room}/${p}`;
+let state = null, me = null, all = [], joined = false, unsubs = [], builtQ = '', tick = null;
+let myAnswers = {}, celebrated = '';
+const celebrateOnce = key => { if(celebrated !== key){ celebrated = key; confetti(); } };
+const loadAnswers = () => { try{ myAnswers = JSON.parse(store.getItem(`trivia.ans.${room}`)) || {}; }catch(e){ myAnswers = {}; } };
+const saveAnswers = () => store.setItem(`trivia.ans.${room}`, JSON.stringify(myAnswers));
+
+$('#code').value = room;
+$('#name').value = store.getItem('trivia.name') || '';
+if(params.get('room')) $('#codeWrap').style.display = 'none';
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + id));
+}
+
+$('#joinForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  room = $('#code').value.trim().toUpperCase();
+  const name = $('#name').value.trim().slice(0, 18);
+  const err = m => { $('#err').textContent = m; };
+  if(!room) return err('Enter the room code from the big screen.');
+  if(!name) return err('Enter your name.');
+  err('Joining…');
+  try{
+    const st = await RT.get(R('state'));
+    if(!st) return err('Room not found. Check the code on the big screen.');
+    const existing = await RT.get(R(`players/${pid}`));
+    if(existing) await RT.update(R(`players/${pid}`), {name});
+    else await RT.set(R(`players/${pid}`), {name, score:0, joinedAt:RT.now()});
+    store.setItem('trivia.name', name); store.setItem('trivia.room', room);
+    err(''); loadAnswers(); joined = true; listen();
+  }catch(ex){ err('Could not connect. Check your internet and try again.'); }
+});
+
+function listen(){
+  unsubs.forEach(u => u());
+  unsubs = [
+    RT.on(R('state'), v => { state = v; render(); }),
+    RT.on(R('players'), v => {
+      all = Object.entries(v || {}).map(([id, p]) => ({id, ...p})).sort((a, b) => (b.score||0) - (a.score||0));
+      me = (v || {})[pid] || null;
+      if(joined && !me){ joined = false; document.body.classList.remove('joined'); $('#err').textContent = 'You were removed from the game. Join again?'; }
+      render();
+    }),
+  ];
+}
+
+async function answer(k){
+  const qi = state.qi;
+  if(state.phase !== 'question' || myAnswers[qi] !== undefined) return;
+  if(RT.now() > state.startAt + state.duration * 1000) return render();
+  myAnswers[qi] = k; saveAnswers();
+  navigator.vibrate && navigator.vibrate(25);
+  render();
+  try{ await RT.set(R(`answers/${qi}/${pid}`), {choice:k, at:RT.now()}); }catch(e){}
+}
+
+function buildQuestion(){
+  const opts = state.options || [];
+  $('#qCat').textContent = state.cat || '';
+  $('#qNum').textContent = `Question ${state.qi + 1} of ${state.total || '?'}`;
+  $('#qText').textContent = state.text || '';
+  $('#answers').innerHTML = opts.map((o, k) =>
+    `<button class="ans${state.code ? ' code' : ''}" data-k="${k}"><span class="L">${'ABCD'[k]}</span><span>${esc(o)}</span></button>`).join('');
+  const bar = $('#qBar'), left = Math.max(0, state.startAt + state.duration * 1000 - RT.now());
+  bar.style.transition = 'none'; bar.style.transform = `scaleX(${left / (state.duration * 1000)})`;
+  requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = `transform ${left}ms linear`; bar.style.transform = 'scaleX(0)'; }));
+}
+$('#answers').addEventListener('click', e => { const b = e.target.closest('.ans'); if(b) answer(+b.dataset.k); });
+
+function render(){
+  clearTimeout(tick);
+  if(!joined){ document.body.classList.remove('joined'); return show('join'); }
+  document.body.classList.add('joined');
+  $('#meName').textContent = me ? me.name : '';
+  $('#meScore').textContent = ((me && me.score) || 0).toLocaleString();
+  const rank = all.findIndex(p => p.id === pid) + 1, n = all.length;
+  const ph = (state && state.phase) || 'lobby';
+  $('#s-result').className = 'screen' + ($('#s-result').classList.contains('on') ? ' on' : '');
+
+  if(ph === 'lobby'){ $('#waitName').textContent = me ? me.name : ''; return show('wait'); }
+
+  if(ph === 'question' || ph === 'revealing'){
+    const qi = state.qi, mine = myAnswers[qi];
+    if(mine !== undefined){
+      $('#lockedNote').innerHTML = ph === 'revealing' ? 'Revealing the answer<span class="dots"></span>' : 'Waiting for everyone else<span class="dots"></span>';
+      $('#lockedPick').innerHTML = `<span class="L" style="background:${LETTER_BG[mine]};color:${mine===0?'#fff':'var(--ink)'}">${'ABCD'[mine]}</span>${esc((state.options||[])[mine] || '')}`;
+      return show('locked');
+    }
+    const left = state.startAt + state.duration * 1000 - RT.now();
+    if(left <= 0 || ph === 'revealing') return show('timeup');
+    const key = `${qi}:${state.startAt}`;
+    if(builtQ !== key){ builtQ = key; buildQuestion(); }
+    tick = setTimeout(render, left + 60);
+    return show('question');
+  }
+
+  if(ph === 'reveal'){
+    const ok = me && me.lastOk, a = state.answer, opts = state.options || [];
+    const res = $('#s-result');
+    res.classList.add(ok ? 'good' : 'bad');
+    $('#resIcon').textContent = ok ? '✓' : '✗';
+    $('#resTitle').textContent = ok ? 'Correct!' : (myAnswers[state.qi] === undefined ? 'No answer' : 'Not quite');
+    $('#resGain').textContent = ok ? `+${me.last}` : `Answer: ${'ABCD'[a]}. ${opts[a] || ''}`;
+    $('#resRank').textContent = rank ? `You're ${ord(rank)} of ${n}` : '';
+    if(ok) celebrateOnce('q' + state.qi);
+    return show('result');
+  }
+
+  if(ph === 'leaderboard'){
+    $('#rankNum').innerHTML = rank ? `${rank}<sup>${ord(rank).slice(-2)}</sup>` : '–';
+    $('#rankLine').innerHTML = `<b>${((me && me.score)||0).toLocaleString()}</b> points · ${n} players`;
+    const above = rank > 1 ? all[rank - 2] : null;
+    $('#rankGap').textContent = above ? `${((above.score||0) - (me.score||0)).toLocaleString()} points behind ${above.name}` : 'You\'re in the lead! 🔥';
+    return show('rank');
+  }
+
+  if(ph === 'final'){
+    $('#finalNum').innerHTML = rank ? `${rank}<sup>${ord(rank).slice(-2)}</sup>` : '–';
+    $('#finalTitle').textContent = rank === 1 ? 'You pick your gift first! 🎉' : `You pick ${ord(rank)}!`;
+    $('#finalLine').innerHTML = `<b>${((me && me.score)||0).toLocaleString()}</b> points`;
+    if(rank && rank <= 3) celebrateOnce('final');
+    return show('final');
+  }
+  show('wait');
+}
+
+function confetti(){
+  const cols = ['#EE8A2A','#F4BE2C','#B7D334','#8DBBE6','#fff'];
+  for(let i = 0; i < 22; i++){
+    const s = document.createElement('span'), size = 8 + Math.random() * 10;
+    s.className = 'spark';
+    Object.assign(s.style, {width:size+'px', height:size+'px', background:cols[i % cols.length], left:'50%', top:'38%'});
+    document.body.appendChild(s);
+    const a = Math.random() * Math.PI * 2, d = 80 + Math.random() * 160;
+    s.animate([{transform:'translate(0,0) scale(.4)', opacity:1},
+      {transform:`translate(${Math.cos(a)*d}px, ${Math.sin(a)*d + 120}px) scale(1)`, opacity:0}],
+      {duration:900 + Math.random() * 600, easing:'cubic-bezier(.15,.7,.3,1)'}).onfinish = () => s.remove();
+  }
+}
+
+// Rejoin automatically after a refresh.
+(async () => {
+  if(room && store.getItem('trivia.room') === room && store.getItem('trivia.name')){
+    try{ if(await RT.get(R(`players/${pid}`))){ loadAnswers(); joined = true; listen(); return; } }catch(e){}
+  }
+  render();
+})();
+</script>
+</body>
+</html>
