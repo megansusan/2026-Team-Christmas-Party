@@ -71,7 +71,7 @@ input:focus{border-color:var(--orange);background:#fff}
 .ans:nth-child(3){background:var(--mustard)}.ans:nth-child(4){background:var(--blue)}
 
 /* results */
-.result-ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font-size:72px;color:#fff}
+.result-ring{width:108px;height:108px;border-radius:50%;display:grid;place-items:center;font-size:54px;color:#fff}
 .good .result-ring{background:var(--lime-d)}
 .bad .result-ring{background:#E07A5F}
 .gain{font-family:var(--head);font-weight:800;font-size:44px;letter-spacing:-.02em}
@@ -86,6 +86,19 @@ input:focus{border-color:var(--orange);background:#fff}
 .picked .L{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-family:var(--head);font-weight:800;font-size:20px}
 
 .spark{position:fixed;z-index:40;pointer-events:none;border-radius:50%}
+/* mini poll on the result screen */
+.minipoll{width:100%;max-width:420px;display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.mp{position:relative;display:flex;align-items:center;gap:10px;height:44px;padding:0 14px 0 8px;background:var(--paper);border-radius:14px;overflow:hidden;
+  font-weight:700;font-size:15px;text-align:left;box-shadow:0 3px 10px rgba(78,50,41,.08)}
+.mp i{position:absolute;inset:0 auto 0 0;width:0;background:var(--c);opacity:.45;transition:width 1s cubic-bezier(.2,.8,.2,1) var(--d)}
+.mp .L{position:relative;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--c);font-family:var(--head);font-weight:800;font-size:14px}
+.mp span{position:relative;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp span.code{font-family:ui-monospace,'SF Mono',Menlo,monospace}
+.mp b{position:relative;font-family:var(--head);font-size:17px}
+.mp.ok i{background:var(--lime-d);opacity:.85}
+.mp.ok span,.mp.ok b{color:#fff}
+.mp.mine{box-shadow:0 0 0 3px var(--ink) inset}
+.mp em{position:relative;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:#fff;border-radius:999px;padding:2px 8px}
 </style>
 </head>
 <body>
@@ -143,6 +156,7 @@ input:focus{border-color:var(--orange);background:#fff}
     <h2 id="resTitle"></h2>
     <div class="gain" id="resGain"></div>
     <div class="rankpill" id="resRank"></div>
+    <div class="minipoll" id="resPoll"></div>
   </section>
 
   <!-- leaderboard -->
@@ -191,10 +205,13 @@ const params = new URLSearchParams(location.search);
 const room = (params.get('room') || 'PARTY').toUpperCase().trim();   // fixed room: no code to type
 const R = p => `rooms/${room}/${p}`;
 let state = null, me = null, all = [], joined = false, unsubs = [], builtQ = '', tick = null;
-let myAnswers = {}, celebrated = '';
+let myAnswers = {}, celebrated = '', pollKey = '';
 const celebrateOnce = key => { if(celebrated !== key){ celebrated = key; confetti(); } };
-const loadAnswers = () => { try{ myAnswers = JSON.parse(store.getItem(`trivia.ans.${room}`)) || {}; }catch(e){ myAnswers = {}; } };
-const saveAnswers = () => store.setItem(`trivia.ans.${room}`, JSON.stringify(myAnswers));
+// Answers are remembered per game, so a New game on the big screen starts everyone fresh.
+let gameId = '';
+const ansKey = () => `trivia.ans.${room}.${gameId}`;
+const loadAnswers = () => { try{ myAnswers = JSON.parse(store.getItem(ansKey())) || {}; }catch(e){ myAnswers = {}; } };
+const saveAnswers = () => store.setItem(ansKey(), JSON.stringify(myAnswers));
 
 $('#name').value = store.getItem('trivia.name') || '';
 
@@ -222,11 +239,11 @@ $('#joinForm').addEventListener('submit', async e => {
 function listen(){
   unsubs.forEach(u => u());
   unsubs = [
-    RT.on(R('state'), v => { state = v; render(); }),
+    RT.on(R('state'), v => { state = v; if(v && v.gameId && v.gameId !== gameId){ gameId = v.gameId; loadAnswers(); } render(); }),
     RT.on(R('players'), v => {
       all = Object.entries(v || {}).map(([id, p]) => ({id, ...p})).sort((a, b) => (b.score||0) - (a.score||0));
       me = (v || {})[pid] || null;
-      if(joined && !me){ joined = false; document.body.classList.remove('joined'); $('#err').textContent = 'You were removed from the game. Join again?'; }
+      if(joined && !me){ joined = false; document.body.classList.remove('joined'); $('#err').textContent = 'A new game has started. Enter your name to join again!'; }
       render();
     }),
   ];
@@ -291,6 +308,18 @@ function render(){
     $('#resGain').textContent = ok ? `+${me.last}` : `Answer: ${'ABCD'[a]}. ${opts[a] || ''}`;
     $('#resRank').textContent = rank ? `You're ${ord(rank)} of ${n}` : '';
     if(ok) celebrateOnce('q' + state.qi);
+    // what % of people picked each answer (built once per question so the bars animate once)
+    const dist = state.dist || [], total = dist.reduce((x, y) => x + (y || 0), 0), key = `${gameId}:${state.qi}:${total}`;
+    if(pollKey !== key){
+      pollKey = key;
+      const cols = ['var(--orange)','var(--lime)','var(--mustard)','var(--blue)'], mine = myAnswers[state.qi];
+      $('#resPoll').innerHTML = opts.map((o, k) => {
+        const p = total ? Math.round((dist[k] || 0) / total * 100) : 0;
+        return `<div class="mp${k === a ? ' ok' : ''}${k === mine ? ' mine' : ''}" style="--c:${cols[k]};--d:${k*90}ms"><i data-w="${p}"></i>
+          <span class="L">${'ABCD'[k]}</span><span${state.code ? ' class="code"' : ''}>${esc(o)}</span>${k === mine ? '<em>you</em>' : ''}<b>${p}%</b></div>`;
+      }).join('');
+      requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('#resPoll i').forEach(x => x.style.width = x.dataset.w + '%')));
+    }
     return show('result');
   }
 

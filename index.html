@@ -230,6 +230,13 @@ body[data-type="title"] .gate:nth-child(3n+1),body[data-type="order"] .gate:nth-
 .opt .cnt{margin-left:auto;min-width:36px;text-align:center;background:rgba(255,255,255,.75);border-radius:999px;padding:2px 10px;
   font-family:var(--head);font-weight:800;font-size:.72em;color:var(--ink)}
 .opt.correct .cnt{margin-right:30px}
+/* reveal: each answer button fills like a poll bar */
+.opt{overflow:hidden}
+.opt > :not(.ofill){position:relative;z-index:1}
+.opt.correct::after{z-index:1}
+.ofill{position:absolute;inset:0 auto 0 0;width:0;background:var(--lc);opacity:.4;z-index:0;pointer-events:none;
+  transition:width 1.1s cubic-bezier(.2,.8,.2,1) .15s}
+.opt.correct .ofill{background:#2F4D10;opacity:.28}
 .opt{flex-wrap:wrap}
 .who{flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px;padding-left:62px;margin-top:2px}
 .who span{font-size:13px;font-weight:700;background:rgba(255,255,255,.8);color:var(--ink);border-radius:999px;padding:2px 10px;
@@ -244,7 +251,27 @@ body[data-type="title"] .gate:nth-child(3n+1),body[data-type="order"] .gate:nth-
 .lb{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:56px 4vw 92px;background:rgba(245,237,218,.6);
   -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s linear .35s}
 .lb.open{opacity:1;visibility:visible;transition-delay:0s}
-.lb .card{width:min(760px,86vw)}
+.lb .card{width:min(900px,88vw)}
+.res-q{text-align:center;font-family:var(--head);font-weight:700;font-size:clamp(18px,1.8vw,24px);line-height:1.25;margin-top:10px;text-wrap:balance}
+.res-meta{text-align:center;color:var(--muted);font-size:15px;margin-top:6px}
+#resList{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.rrow{display:grid;grid-template-columns:44px 1fr 70px;align-items:center;gap:6px 14px;animation:slidein .5s var(--d) both cubic-bezier(.2,.8,.2,1)}
+.rrow .letter{width:44px;height:44px;font-size:18px}
+.rtrack{position:relative;height:46px;background:var(--well);border-radius:14px;overflow:hidden}
+.rfill{position:absolute;inset:0 auto 0 0;width:0;background:var(--lc);opacity:.55;border-radius:14px;transition:width 1s cubic-bezier(.2,.8,.2,1) var(--d)}
+.rlabel{position:absolute;inset:0;display:flex;align-items:center;padding:0 16px;font-weight:700;font-size:clamp(16px,1.6vw,21px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rlabel.code{font-family:ui-monospace,'SF Mono',Menlo,monospace}
+.rpct{font-family:var(--head);font-weight:800;font-size:26px;text-align:right}
+.rrow.ok .rfill{background:var(--lime-d);opacity:.9}
+.rrow.ok .rlabel{color:#fff}
+.rrow.ok .rlabel::after{content:'✓';margin-left:10px}
+.rrow .who{grid-column:2 / 4;padding-left:4px;margin-top:-2px}
+.rrow .who span{background:var(--well)}
+.rrow:nth-child(1){--lc:var(--orange)}.rrow:nth-child(2){--lc:var(--lime)}.rrow:nth-child(3){--lc:var(--mustard)}.rrow:nth-child(4){--lc:var(--blue)}
+.top3{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:22px;padding-top:16px;border-top:1.5px dashed var(--well2)}
+.top3 span{background:var(--well);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px}
+.top3 span:first-child{background:#FCEBB8}
+.top3 b{font-family:var(--head);margin-left:6px}
 #lbList{display:flex;flex-direction:column;gap:10px;margin-top:24px}
 .lrow{display:flex;align-items:center;gap:14px;padding:10px 22px 10px 10px;background:var(--well);border-radius:18px;
   animation:slidein .55s var(--d) both cubic-bezier(.2,.8,.2,1)}
@@ -292,8 +319,10 @@ body[data-type="title"] .gate:nth-child(3n+1),body[data-type="order"] .gate:nth-
   <button class="cbtn" id="fs" title="Fullscreen (F)">⤢</button>
 </div>
 <div class="lb" id="lb"><div class="card"><div class="card-scroll">
-  <h2 class="h-track"><span class="track">Leaderboard</span></h2>
-  <div id="lbList"></div>
+  <h2 class="h-track"><span class="track">Results</span></h2>
+  <p class="res-q" id="resQ"></p><p class="res-meta" id="resMeta"></p>
+  <div id="resList"></div>
+  <div class="top3" id="top3"></div>
   <p class="sub">Press Space for the next question</p>
 </div></div></div>
 <div id="gates" aria-label="Question progress"></div>
@@ -945,25 +974,42 @@ async function scoreQuestion(s, el){
   const who = [[], [], [], []];
   Object.entries(answers || {}).filter(([id]) => roster && roster[id]).sort((a, b) => a[1].at - b[1].at)
     .forEach(([id, a]) => who[a.choice] && who[a.choice].push(roster[id].name));
+  const answered = dist.reduce((a, b) => a + b, 0), pct = k => answered ? Math.round(dist[k] / answered * 100) : 0;
+  results[s.i] = {s, dist, who, answered, players: Object.keys(roster || {}).length, pct: s.options.map((_, k) => pct(k))};
   el.querySelectorAll('.opt').forEach((b, k) => {
-    b.querySelectorAll('.cnt, .who').forEach(x => x.remove());
-    b.insertAdjacentHTML('beforeend', `<span class="cnt">${dist[k]}</span>` +
+    b.querySelectorAll('.cnt, .who, .ofill').forEach(x => x.remove());
+    b.insertAdjacentHTML('afterbegin', `<i class="ofill" data-w="${pct(k)}"></i>`);
+    b.insertAdjacentHTML('beforeend', `<span class="cnt">${pct(k)}%</span>` +
       (who[k].length ? `<div class="who">${who[k].map((n, j) => `<span style="animation-delay:${j*60}ms">${esc(n)}</span>`).join('')}</div>` : ''));
   });
+  requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll('.ofill').forEach(f => f.style.width = f.dataset.w + '%')));
 }
 
+// Between questions: what % of people picked each answer (plus a small top-3 strip).
+const results = {};
 function showLeaderboard(){
   lbShown = true;
-  const ranked = [...live].sort((a, b) => (b.score||0) - (a.score||0)).slice(0, 5);
-  $('#lbList').innerHTML = ranked.map((p, r) => `<div class="lrow" style="--d:${r*90}ms"><span class="rank r${r+1}">${r+1}</span>
-    <span class="oname">${esc(p.name)}</span>${p.last ? `<span class="gain">+${p.last}</span>` : ''}<span class="lscore" data-to="${p.score||0}">0</span></div>`).join('');
+  const s = slides[cur], r = results[s.i];
+  $('#resQ').textContent = s.q;
+  $('#resMeta').textContent = r ? `${r.answered} of ${r.players} answered` : 'Collecting answers…';
+  $('#resList').innerHTML = s.options.map((o, k) => {
+    const p = r ? r.pct[k] : 0, names = r ? r.who[k] : [];
+    return `<div class="rrow${k === s.answer ? ' ok' : ''}" style="--d:${k*110}ms">
+      <span class="letter" style="background:${['var(--orange)','var(--lime)','var(--mustard)','var(--blue)'][k]};color:${k===0?'#fff':'var(--ink)'}">${'ABCD'[k]}</span>
+      <div class="rtrack"><i class="rfill" data-w="${p}"></i><span class="rlabel${s.code ? ' code' : ''}">${esc(o)}</span></div>
+      <span class="rpct" data-to="${p}">0%</span>
+      ${names.length ? `<div class="who">${names.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}</div>`;
+  }).join('');
+  const ranked = [...live].sort((a, b) => (b.score||0) - (a.score||0)).slice(0, 3);
+  $('#top3').innerHTML = ranked.length ? ranked.map((p, i) => `<span>${['🥇','🥈','🥉'][i]} ${esc(p.name)}<b>${(p.score||0).toLocaleString()}</b></span>`).join('') : '';
+  $('#lb').classList.add('open'); blip();
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.rfill').forEach(f => f.style.width = f.dataset.w + '%')));
   const t0 = performance.now();
   (function step(t){
     const k = Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - k, 3);
-    document.querySelectorAll('.lscore').forEach(n => n.textContent = Math.round(+n.dataset.to * e).toLocaleString());
+    document.querySelectorAll('.rpct').forEach(n => n.textContent = Math.round(+n.dataset.to * e) + '%');
     if(k < 1) requestAnimationFrame(step);
   })(t0);
-  $('#lb').classList.add('open'); blip();
   publish({phase:'leaderboard'});
 }
 function closeLeaderboard(){ $('#lb').classList.remove('open'); }
@@ -973,6 +1019,9 @@ async function newGame(){
   await Promise.all(['answers', 'players', 'state'].map(k => RT.remove(R(k)).catch(() => {})));
   location.reload();
 }
+
+// Give this game an id (kept across refreshes) so phones can forget answers from older games.
+RT.get(R('state/gameId')).then(id => { if(!id) publish({gameId: String(Date.now())}); }).catch(() => {});
 
 renderJoin();
 renderLobby();
