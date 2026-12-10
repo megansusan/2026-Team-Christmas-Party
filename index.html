@@ -179,8 +179,8 @@ body[data-type="title"] .scene.l,body[data-type="thanks"] .scene.l{opacity:0}
 .gate.current .st{fill:var(--orange);stroke:var(--orange)}
 .gate.current{animation:twinkle 1.4s ease-in-out infinite}
 @keyframes twinkle{0%,100%{transform:scale(1.15) rotate(-10deg)}50%{transform:translateY(-4px) scale(1.35) rotate(14deg)}}
-body[data-type="title"] .gate .st,body[data-type="order"] .gate .st,body[data-type="thanks"] .gate .st{fill:var(--mustard);stroke:var(--mustard)}
-body[data-type="title"] .gate,body[data-type="order"] .gate,body[data-type="thanks"] .gate{animation:glow 2.4s ease-in-out infinite}
+body[data-type="title"] .gate .st,body[data-type="order"] .gate .st,body[data-type="vote"] .gate .st,body[data-type="thanks"] .gate .st{fill:var(--mustard);stroke:var(--mustard)}
+body[data-type="title"] .gate,body[data-type="order"] .gate,body[data-type="vote"] .gate,body[data-type="thanks"] .gate{animation:glow 2.4s ease-in-out infinite}
 body[data-type="title"] .gate:nth-child(3n),body[data-type="order"] .gate:nth-child(3n){animation-delay:.8s}
 body[data-type="title"] .gate:nth-child(3n+1),body[data-type="order"] .gate:nth-child(3n+1){animation-delay:1.6s}
 @keyframes glow{0%,100%{transform:scale(1)}50%{transform:scale(1.18) rotate(10deg)}}
@@ -222,6 +222,26 @@ body[data-type="title"] .gate:nth-child(3n+1),body[data-type="order"] .gate:nth-
 .chip{background:var(--well);border-radius:999px;padding:9px 18px;font-weight:700;font-size:19px;animation:chipin .45s cubic-bezier(.3,1.6,.5,1) both}
 .chip:nth-child(4n+1){background:#FCE3C4}.chip:nth-child(4n+2){background:#E9F2C4}.chip:nth-child(4n+3){background:var(--blue-l)}
 .waiting{color:var(--muted);font-style:italic;font-size:17px}
+/* ---------- champion vote ---------- */
+.vote-pill{display:table;margin:0 auto 14px;background:var(--orange);color:#fff;border-radius:999px;padding:6px 16px;font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase}
+.vote-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;margin-top:28px}
+.vcol{background:var(--well);border-radius:22px;padding:22px 24px;min-height:220px}
+.vcol.yes{background:#E9F2C4}
+.vhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-weight:800;font-size:clamp(20px,1.9vw,26px);font-family:var(--head)}
+.vhead b{font-size:clamp(44px,4.6vw,68px);line-height:1;letter-spacing:-.03em}
+.vcol.yes .vhead b{color:var(--lime-d)}
+.vcol.no .vhead b{color:var(--muted)}
+.vcol .chips{margin-top:16px}
+.vcol.yes .chip{background:#fff}
+.vote-grid.nom{grid-template-columns:1.25fr .8fr 1.25fr}
+.vote-grid.nom .vcol{min-height:190px}
+.vcol.noms{background:var(--blue-l)}
+.vcol.noms .vhead b{color:var(--blue-d)}
+.vcol.noms .chip{background:#fff}
+.chip i{font-style:normal;color:var(--blue-d);margin-left:6px}
+.vfoot{text-align:center;color:var(--muted);font-weight:600;font-size:17px;margin-top:20px}
+.vfoot b{color:var(--ink)}
+.vfoot .dl{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;margin-left:10px}
 @keyframes chipin{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 .lobby-foot{display:flex;align-items:center;gap:12px;margin-top:24px}
 #modeNote{flex:1;font-size:14px;color:var(--muted);line-height:1.45}
@@ -552,11 +572,20 @@ const heroArt = wrap(`
   ${giftG(40,350,.9,C.orange,C.paper)}${giftG(96,372,.7,C.blue,C.mustard)}
   ${appleG(206,226,7)}${starOrnG(400,250,7)}${starOrnG(30,300,6.5)}`, '0 -10 440 450');
 
+/* ---------- end-of-party votes (phones vote, names of "yes" show on screen) ---------- */
+const VOTES = [
+  {id:'champion', emoji:'🙋', q:'Would you like to become a Champion?',
+   sub:"We'll start the Champion program next year. It will rotate! Who would like to volunteer for January?",
+   yes:'Super interested', no:'No, not this time', nominate:true},
+  {id:'brownbag', emoji:'🥪', q:'Any topic you would like to share with Geraldine and team?',
+   sub:"We're having a brown bag session the week of Jan 11!", yes:'Interested', no:'Not this time'},
+];
+
 /* ---------- slides ---------- */
 const slides = [
   {type:'title'}, {type:'lobby'}, {type:'rules'},
   ...QUESTIONS.map((q,i) => ({type:'q', i, ...q})),
-  {type:'tie', ...TIEBREAKER}, {type:'order'}, {type:'thanks'}
+  {type:'tie', ...TIEBREAKER}, {type:'order'}, ...VOTES.map(v => ({type:'vote', ...v})), {type:'thanks'}
 ];
 const stage = $('#stage');
 const timerSVG = (t = TIMER_SECONDS) => `<div class="timer" title="Click to restart timer"><svg viewBox="0 0 66 66">
@@ -623,6 +652,18 @@ function slideHTML(s){
       <p class="hint">Everyone writes down a number. Press <b>Space</b> to reveal.</p>
       <div class="bignum">?</div>
       <div class="fact"><b>Fun fact:</b> ${esc(s.fact)}</div>
+    </div>${peeks[1]()}</div>`;
+  if(s.type==='vote') return `
+    <div class="card"><div class="card-scroll">
+      <span class="vote-pill">Quick vote</span>
+      <h2 class="h-track"><span class="track">${esc(s.q)}</span></h2>
+      <p class="sub">${esc(s.sub)}</p>
+      <div class="vote-grid${s.nominate ? ' nom' : ''}">
+        <div class="vcol yes"><div class="vhead">${s.emoji} ${esc(s.yes)}<b class="vYesN">0</b></div><div class="chips vYes"></div></div>
+        <div class="vcol no"><div class="vhead">${esc(s.no)}<b class="vNoN">0</b></div></div>
+        ${s.nominate ? `<div class="vcol noms"><div class="vhead">🌟 Nominated<b class="vNomN">0</b></div><div class="chips vNoms"></div></div>` : ''}
+      </div>
+      <p class="vfoot"><span class="vcount">Vote on your phone</span><button class="dl" data-act="download">Download results</button></p>
     </div>${peeks[1]()}</div>`;
   if(s.type==='thanks') return `
     <div class="hero thanks">
@@ -844,7 +885,7 @@ stage.addEventListener('click', e => {
     slideEls[cur].querySelectorAll('.opt').forEach(o => o.classList.toggle('picked', o === b));
     return blip();
   }
-  ({next:() => go(cur+1), reveal:revealSoon, check:reveal, orderNext, orderAll, newgame:newGame})[b.dataset.act]?.();
+  ({next:() => go(cur+1), reveal:revealSoon, check:reveal, orderNext, orderAll, newgame:newGame, download:downloadVotes})[b.dataset.act]?.();
 });
 
 /* swipe left/right on phones */
@@ -913,13 +954,37 @@ RT.on(R('players'), v => {
   renderLobby();
   if(live.length > before && slides[cur].type === 'lobby') blip();
   if(slides[cur].type === 'order') renderOrder(true);
+  if(slides[cur].type === 'vote') renderVote();
 });
+
+// End-of-party votes: phones write players/{id}/votes/{voteId} = 'yes' | 'no'.
+const vYesBefore = {};
+function renderVote(){
+  const s = slides[cur], el = slideEls[cur], q = c => el.querySelector(c);
+  const vote = p => (p.votes || {})[s.id];
+  const yes = live.filter(p => vote(p) === 'yes'), no = live.filter(p => vote(p) === 'no');
+  if(yes.length > (vYesBefore[s.id] || 0)) blip();
+  vYesBefore[s.id] = yes.length;
+  q('.vYesN').textContent = yes.length; q('.vNoN').textContent = no.length;
+  q('.vYes').innerHTML = yes.length ? yes.map(p => `<span class="chip">${esc(p.name)}</span>`).join('') : '<span class="waiting">Who will it be?</span>';
+  if(s.nominate){
+    // nominations are anonymous: show who was nominated (and how many times), not who nominated them
+    const tally = new Map();
+    live.forEach(p => { const n = ((p.noms || {})[s.id] || '').trim(); if(!n) return;
+      const k = n.toLowerCase(); const t = tally.get(k) || {name:n, c:0}; t.c++; tally.set(k, t); });
+    const list = [...tally.values()].sort((a, b) => b.c - a.c);
+    q('.vNomN').textContent = list.length;
+    q('.vNoms').innerHTML = list.length ? list.map(t => `<span class="chip">${esc(t.name)}${t.c > 1 ? `<i>×${t.c}</i>` : ''}</span>`).join('') : '<span class="waiting">Nominate someone on your phone</span>';
+  }
+  q('.vcount').innerHTML = live.length ? `<b>${yes.length + no.length}</b> of ${live.length} voted · vote on your phone` : `Raise your hand if you're ${esc(s.yes.toLowerCase())}!`;
+}
 
 function onSlideLive(){
   const s = slides[cur], el = slideEls[cur];
   if(unAns){ unAns(); unAns = null; }
   if(s.type === 'title' || s.type === 'lobby' || s.type === 'rules') return publish({phase:'lobby', total:QUESTIONS.length});
   if(s.type === 'order') return publish({phase:'final'});
+  if(s.type === 'vote'){ renderVote(); return publish({phase:'vote', vote:{id:s.id, emoji:s.emoji, q:s.q, sub:s.sub, yes:s.yes, no:s.no, nominate:!!s.nominate}}); }
   if(s.type === 'thanks'){ setTimeout(() => { burst(innerWidth*.62, innerHeight*.45, 50); chime(); }, 450); return publish({phase:'thanks'}); }
   if(s.type !== 'q' || el.classList.contains('revealed')) return;
   lbShown = false;
@@ -1014,8 +1079,21 @@ function showLeaderboard(){
 }
 function closeLeaderboard(){ $('#lb').classList.remove('open'); }
 
+// Save every vote + nomination (with who sent it) as a CSV file for the host.
+function downloadVotes(){
+  const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const rows = [['Name', ...VOTES.flatMap(v => [v.q, ...(v.nominate ? ['Nominated (' + v.id + ')'] : [])]), 'Score']];
+  live.forEach(p => rows.push([p.name, ...VOTES.flatMap(v => {
+    const a = (p.votes || {})[v.id], ans = a === 'yes' ? v.yes : a === 'no' ? v.no : '';
+    return [ans, ...(v.nominate ? [(p.noms || {})[v.id] || ''] : [])];
+  }), p.score || 0]));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\n')], {type:'text/csv'}));
+  a.download = '2026-SG-Christmas-Party-votes.csv'; a.click();
+}
+
 async function newGame(){
-  if(!confirm('Start a new game? This clears everyone who joined and all scores.')) return;
+  if(!confirm('Start a new game? This clears everyone who joined, all scores, votes and nominations. (Download vote results first!)')) return;
   await Promise.all(['answers', 'players', 'state'].map(k => RT.remove(R(k)).catch(() => {})));
   location.reload();
 }

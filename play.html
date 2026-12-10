@@ -99,6 +99,20 @@ input:focus{border-color:var(--orange);background:#fff}
 .mp.ok span,.mp.ok b{color:#fff}
 .mp.mine{box-shadow:0 0 0 3px var(--ink) inset}
 .mp em{position:relative;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:#fff;border-radius:999px;padding:2px 8px}
+/* champion vote */
+.vote-btns{width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.vbtn{width:100%;border-radius:22px;padding:22px 18px;font-weight:700;font-size:21px;box-shadow:0 6px 0 rgba(0,0,0,.14);transition:transform .1s,opacity .2s}
+.vbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.vbtn.yes{background:var(--lime)}
+.vbtn.no{background:var(--paper)}
+.vbtn.picked{box-shadow:0 0 0 4px var(--ink) inset,0 6px 0 rgba(0,0,0,.14)}
+.vote-btns.done .vbtn:not(.picked){opacity:.45}
+.nom{width:100%;max-width:420px;background:var(--paper);border-radius:20px;padding:14px 14px 16px;text-align:left;box-shadow:0 4px 14px rgba(78,50,41,.08)}
+.nom label{margin:0 0 8px}
+.nom .row{display:flex;gap:8px}
+.nom input{font-size:17px;padding:11px 14px}
+.nom button{flex:none;background:var(--blue-d);color:#fff;font-weight:700;font-size:16px;border-radius:14px;padding:0 16px}
+.nom p{font-size:14px;font-weight:600;color:var(--lime-d);margin-top:8px;min-height:18px}
 </style>
 </head>
 <body>
@@ -165,6 +179,23 @@ input:focus{border-color:var(--orange);background:#fff}
     <div class="bigrank" id="rankNum"></div>
     <p class="score-line" id="rankLine"></p>
     <p class="muted" id="rankGap"></p>
+  </section>
+
+  <!-- champion vote -->
+  <section class="screen" id="s-vote">
+    <div class="big-emoji" id="voteEmoji"></div>
+    <h2 id="voteQ"></h2>
+    <p class="muted" style="max-width:320px" id="voteSub"></p>
+    <div class="vote-btns" id="voteBtns">
+      <button class="vbtn yes" data-v="yes"></button>
+      <button class="vbtn no" data-v="no"></button>
+    </div>
+    <p class="muted" id="voteNote"></p>
+    <form class="nom" id="nomForm" autocomplete="off" hidden>
+      <label for="nomName">Nominate someone you feel is suitable (optional)</label>
+      <div class="row"><input id="nomName" maxlength="24" placeholder="Their name"><button type="submit">Nominate</button></div>
+      <p id="nomNote"></p>
+    </form>
   </section>
 
   <!-- thank you -->
@@ -338,6 +369,22 @@ function render(){
     if(rank && rank <= 3) celebrateOnce('final');
     return show('final');
   }
+  if(ph === 'vote'){
+    const V = state.vote || {}, v = me && (me.votes || {})[V.id];
+    $('#voteEmoji').textContent = V.emoji || '🙋';
+    $('#voteQ').textContent = V.q || '';
+    $('#voteSub').textContent = V.sub || '';
+    $('.vbtn.yes').textContent = `${V.emoji || ''} ${V.yes || 'Yes'}`.trim();
+    $('.vbtn.no').textContent = V.no || 'No';
+    $('#voteBtns').classList.toggle('done', !!v);
+    document.querySelectorAll('.vbtn').forEach(b => b.classList.toggle('picked', b.dataset.v === v));
+    $('#voteNote').textContent = v === 'yes' ? 'Thank you! 💚 You can change your answer anytime.' : v === 'no' ? 'No worries! You can change your answer anytime.' : '';
+    const nom = me && (me.noms || {})[V.id];
+    $('#nomForm').hidden = !V.nominate;
+    $('#nomNote').textContent = nom ? `✓ You nominated ${nom}. Type again to change.` : '';
+    if(document.activeElement !== $('#nomName') && $('#nomForm').dataset.v !== V.id){ $('#nomForm').dataset.v = V.id; $('#nomName').value = nom || ''; }
+    return show('vote');
+  }
   if(ph === 'thanks'){
     $('#thanksRank').textContent = rank ? `You finished ${ord(rank)} with ${((me && me.score)||0).toLocaleString()} points` : '';
     celebrateOnce('thanks');
@@ -345,6 +392,22 @@ function render(){
   }
   show('wait');
 }
+
+$('#voteBtns').addEventListener('click', async e => {
+  const b = e.target.closest('.vbtn'), id = state && state.vote && state.vote.id;
+  if(!b || !me || !id || state.phase !== 'vote') return;
+  navigator.vibrate && navigator.vibrate(25);
+  if(b.dataset.v === 'yes' && (me.votes || {})[id] !== 'yes') confetti();
+  try{ await RT.set(R(`players/${pid}/votes/${id}`), b.dataset.v); }catch(ex){}
+});
+
+$('#nomForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = state && state.vote && state.vote.id, name = $('#nomName').value.trim().slice(0, 24);
+  if(!me || !id || state.phase !== 'vote' || !name) return;
+  $('#nomName').blur(); navigator.vibrate && navigator.vibrate(25);
+  try{ await RT.set(R(`players/${pid}/noms/${id}`), name); }catch(ex){}
+});
 
 function confetti(){
   const cols = ['#EE8A2A','#F4BE2C','#B7D334','#8DBBE6','#fff'];
